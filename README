@@ -1,0 +1,190 @@
+# Payment Gateway with Multi-Method Processing & Hosted Checkout
+
+This project implements a full payment gateway system featuring:
+
+- Merchant onboarding
+- API-based order creation
+- Multi-method payment processing (UPI & Card)
+- Hosted checkout page for customers
+- Merchant dashboard with analytics
+- PostgreSQL persistence
+- Docker-based deployment
+
+---
+
+## 🧱 Architecture Overview
+
+Merchant → API → Orders → Payments → Checkout → Dashboard  
+Database → PostgreSQL
+
+---
+
+## 🚀 Features
+
+✔ Order creation API  
+✔ Payment processing API  
+✔ UPI VPA validation  
+✔ Card validation (Luhn + expiry + network detection)  
+✔ Payment status polling  
+✔ Success & failed payment states  
+✔ Hosted checkout UI  
+✔ Merchant dashboard UI  
+✔ Seeded test merchant  
+
+---
+
+## 📦 Tech Stack
+
+### **Backend**
+- Node.js
+- Express.js
+- PostgreSQL
+- REST APIs
+- Docker
+
+### **Frontend**
+- React
+- Vite
+- Fetch API
+
+### **Deployment**
+- Docker Compose
+
+---
+
+## 🔑 Test Merchant (Pre-seeded)
+
+```
+email: test@example.com
+api_key: key_test_abc123
+api_secret: secret_test_xyz789
+```
+
+---
+
+## 🐳 Docker Deployment
+
+To start all services:
+
+```sh
+docker-compose up -d
+```
+
+### Expected running services:
+
+| Service | Port |
+|--------|------|
+| Backend API | 8000 |
+| Dashboard (Merchant UI) | 3000 |
+| Checkout Page (Customer UI) | 3001 |
+| PostgreSQL | 5432 |
+
+---
+
+## 📂 Repository Structure
+
+```
+payment-gateway/
+├── backend/
+│   ├── Dockerfile
+│   ├── src/
+│   ├── package.json
+│   └── ...
+├── frontend/ (Dashboard)
+│   ├── Dockerfile
+│   ├── src/
+│   ├── package.json
+│   └── ...
+├── checkout-page/
+│   ├── Dockerfile
+│   ├── src/
+│   ├── package.json
+│   └── ...
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+---
+
+## 📡 API Overview
+
+### Create Order (Authenticated)
+`POST /api/v1/orders`
+
+### Get Order
+`GET /api/v1/orders/{order_id}`
+
+### Create Payment (Card / UPI)
+`POST /api/v1/payments`
+
+### Get Payment Status
+`GET /api/v1/payments/{payment_id}`
+
+---
+
+## 🧮 Checkout Flow
+
+1. Merchant creates an order via API
+2. Customer is redirected to checkout page
+3. Customer chooses UPI/Card
+4. Payment is processed & polled
+5. Result displayed as Success / Failure
+6. Dashboard reflects updated analytics
+
+---
+
+## 📸 Screenshots
+
+*(Will be added after UI completion)*
+
+---
+
+## 🎥 Video Demo
+
+*(Will be added later for submission)*
+
+---
+
+## 📊 Dashboard Stats
+
+Dashboard displays:
+
+- Total transactions
+- Total successful payments
+- Total volume (₹)
+- Success rate %
+- API credentials
+
+---
+
+## 🔒 Validation Logic Included
+
+✔ UPI VPA Regex validation  
+✔ Luhn card validation  
+✔ Card expiry check  
+✔ Card network detection
+
+---
+
+## 🧪 Test Mode (Required for Evaluation)
+
+Supports:
+
+```
+TEST_MODE=true
+TEST_PAYMENT_SUCCESS=true/false
+TEST_PROCESSING_DELAY=1000
+```
+
+---
+
+## 📄 License
+
+MIT License
+
+---
+
+## 👤 Author
+
+Project implemented for Payment Gateway Fintech Systems Task.
