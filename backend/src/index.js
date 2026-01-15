@@ -3,28 +3,25 @@ const pool = require("./db");
 
 const app = express();
 app.use(express.json());
+
+// API Key Middleware
 function checkApiKey(req, res, next) {
   const apiKey = req.headers["x-api-key"];
-
   if (apiKey !== "test_key_123") {
-    return res.status(401).json({
-      error: "Invalid API Key"
-    });
+    return res.status(401).json({ error: "Invalid API Key" });
   }
-
   next();
 }
 
-// temporary memory storage
-let orders = [];
-
-// health check
+// Health check
 app.get("/health", (req, res) => {
   res.json({
     status: "healthy",
     message: "Server is running",
   });
 });
+
+// Create Order
 app.post("/orders", checkApiKey, async (req, res) => {
   const { amount } = req.body;
 
@@ -44,7 +41,7 @@ app.post("/orders", checkApiKey, async (req, res) => {
 
     res.status(201).json({
       id: orderId,
-      amount: amount,
+      amount,
       status: "created",
     });
   } catch (err) {
@@ -55,6 +52,7 @@ app.post("/orders", checkApiKey, async (req, res) => {
   }
 });
 
+// Get Order
 app.get("/orders/:id", checkApiKey, async (req, res) => {
   const orderId = req.params.id;
 
@@ -78,6 +76,8 @@ app.get("/orders/:id", checkApiKey, async (req, res) => {
     });
   }
 });
+
+// Create Payment
 app.post("/payments", checkApiKey, async (req, res) => {
   const { order_id } = req.body;
 
@@ -90,7 +90,6 @@ app.post("/payments", checkApiKey, async (req, res) => {
   const paymentId = "pay_" + Date.now();
 
   try {
-    // get order amount
     const orderResult = await pool.query(
       "SELECT amount FROM orders WHERE id = $1",
       [order_id]
@@ -115,6 +114,19 @@ app.post("/payments", checkApiKey, async (req, res) => {
       amount,
       status: "processing",
     });
+
+    // simulate settlement
+    setTimeout(async () => {
+      try {
+        await pool.query(
+          "UPDATE payments SET status = $1 WHERE id = $2",
+          ["success", paymentId]
+        );
+        console.log(`Payment ${paymentId} settled successfully`);
+      } catch (err) {
+        console.error("Settlement failed:", err);
+      }
+    }, 5000);
   } catch (err) {
     console.error(err);
     res.status(500).json({
@@ -123,8 +135,32 @@ app.post("/payments", checkApiKey, async (req, res) => {
   }
 });
 
+// Get Payment
+app.get("/payments/:id", checkApiKey, async (req, res) => {
+  const paymentId = req.params.id;
 
-// start server
+  try {
+    const result = await pool.query(
+      "SELECT * FROM payments WHERE id = $1",
+      [paymentId]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Payment not found",
+      });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({
+      error: "Database error",
+    });
+  }
+});
+
+// Start Server
 app.listen(8000, () => {
   console.log("Server started on port 8000");
 });
