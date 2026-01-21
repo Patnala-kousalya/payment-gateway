@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Gateway Dashboard</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    h2 { margin-top: 30px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    input, button { padding: 6px; margin: 6px 0; }
+    .box { border: 1px solid #ddd; padding: 12px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<h1>Merchant Dashboard</h1>
+
+<div class="box">
+  <h2>Payments</h2>
+  <button onclick="loadPayments()">Refresh</button>
+  <table id="paymentsTable">
+    <tr>
+      <th>ID</th>
+      <th>Order</th>
+      <th>Status</th>
+      <th>Captured</th>
+    </tr>
+  </table>
+</div>
+
+<div class="box">
+  <h2>Webhook Configuration</h2>
+  <input id="webhookUrl" placeholder="Webhook URL" style="width:300px" />
+  <br>
+  <button onclick="saveWebhook()">Save</button>
+</div>
+
+<div class="box">
+  <h2>Webhook Logs</h2>
+  <button onclick="loadWebhookLogs()">Refresh</button>
+  <table id="logsTable">
+    <tr>
+      <th>Event</th>
+      <th>Status</th>
+      <th>Attempts</th>
+      <th>Response</th>
+    </tr>
+  </table>
+</div>
+
+<script>
+const headers = {
+  "X-Api-Key": "key_test_abc123",
+  "X-Api-Secret": "secret_test_xyz789",
+  "Content-Type": "application/json"
+};
+
+async function loadPayments() {
+  const res = await fetch("http://localhost:8000/api/v1/payments", { headers });
+  const data = await res.json();
+  const table = document.getElementById("paymentsTable");
+  table.innerHTML = "<tr><th>ID</th><th>Order</th><th>Status</th><th>Captured</th></tr>";
+  data.forEach(p => {
+    table.innerHTML += `<tr>
+      <td>${p.id}</td>
+      <td>${p.order_id}</td>
+      <td>${p.status}</td>
+      <td>${p.captured}</td>
+    </tr>`;
+  });
+}
+
+async function saveWebhook() {
+  const url = document.getElementById("webhookUrl").value;
+  await fetch("http://localhost:8000/api/v1/webhooks/config", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ url })
+  });
+  alert("Webhook Saved");
+}
+
+async function loadWebhookLogs() {
+  const res = await fetch("http://localhost:8000/api/v1/webhooks/logs", { headers });
+  const data = await res.json();
+  const table = document.getElementById("logsTable");
+  table.innerHTML = "<tr><th>Event</th><th>Status</th><th>Attempts</th><th>Response</th></tr>";
+  data.forEach(l => {
+    table.innerHTML += `<tr>
+      <td>${l.event}</td>
+      <td>${l.status}</td>
+      <td>${l.attempts}</td>
+      <td>${l.response_code || '-'}</td>
+    </tr>`;
+  });
+}
+</script>
+
+</body>
+</html>

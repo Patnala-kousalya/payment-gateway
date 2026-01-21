@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout | Payment Gateway</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #f2f3f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .card {
+      width: 400px;
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 10px;
+      display: block;
+    }
+    input, select {
+      width: 100%;
+      margin-top: 4px;
+      padding: 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      outline: none;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      margin-top: 16px;
+      background: #2563eb;
+      color: white;
+      padding: 12px;
+      border-radius: 6px;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #9aa8c7;
+      cursor: not-allowed;
+    }
+    .response {
+      margin-top: 14px;
+      background: #f1f5f9;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="title">Checkout</div>
+
+    <label>Order Amount (₹)</label>
+    <input id="amount" type="number" value="500" />
+
+    <label>Payment Method</label>
+    <select id="method">
+      <option value="upi">UPI</option>
+      <option value="card">Card</option>
+    </select>
+
+    <label>UPI VPA (if UPI)</label>
+    <input id="vpa" type="text" placeholder="test@upi" value="test@upi" />
+
+    <button id="payBtn">Pay Now</button>
+
+    <div id="resp" class="response" style="display:none;"></div>
+  </div>
+
+<script>
+const payBtn = document.getElementById("payBtn");
+const respBox = document.getElementById("resp");
+
+payBtn.addEventListener("click", async () => {
+  payBtn.disabled = true;
+  payBtn.innerText = "Processing...";
+
+  const body = {
+    order_id: "order_" + Math.floor(Math.random()*999999),
+    amount: parseInt(document.getElementById("amount").value) * 100, // ₹ → paise
+    currency: "INR",
+    method: document.getElementById("method").value,
+    vpa: document.getElementById("vpa").value
+  };
+
+  const res = await fetch("http://localhost:8000/api/v1/payments", {
+    method: "POST",
+    headers: {
+      "X-Api-Key": "key_test_abc123",
+      "X-Api-Secret": "secret_test_xyz789",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  const data = await res.json();
+
+  respBox.style.display = "block";
+  respBox.innerText = JSON.stringify(data, null, 2);
+
+  payBtn.disabled = false;
+  payBtn.innerText = "Pay Now";
+});
+</script>
+
+</body>
+</html>

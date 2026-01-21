@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hosted Checkout</title>
+  <style>
+    body { font-family: Arial; padding: 40px; }
+    input, button { padding: 8px; margin: 6px 0; width: 250px; }
+  </style>
+</head>
+<body>
+
+<h2>Hosted Checkout</h2>
+
+<input id="orderId" placeholder="order_id" />
+<br>
+<input id="amount" placeholder="amount" />
+<br>
+<button onclick="pay()">Pay</button>
+
+<script>
+async function pay() {
+  const order_id = document.getElementById("orderId").value;
+  const amount = Number(document.getElementById("amount").value);
+
+  const res = await fetch("http://localhost:8000/api/v1/payments", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Api-Key": "key_test_abc123",
+      "X-Api-Secret": "secret_test_xyz789"
+    },
+    body: JSON.stringify({
+      order_id,
+      amount,
+      currency: "INR",
+      method: "upi"
+    })
+  });
+
+  const data = await res.json();
+  alert("Payment done: " + data.id);
+}
+</script>
+
+</body>
+</html>
